@@ -21,7 +21,7 @@ object MyApp extends ZIOAppDefault {
     }
   )
 
-  def run = {
+  def exampleWithServers = {
     val s = Server
       .serve(routes.toHttpApp)
       .provide(
@@ -30,7 +30,18 @@ object MyApp extends ZIOAppDefault {
         KafkaConsumerService.live("idk")
       )
 
-    ZIO.raceFirst(s, List(KafkaConsumerService.consume("idk")))
+    ZIO.raceFirst(
+      s,
+      List(
+        KafkaConsumerService.consume("ConsumersGroup", "idk"),
+        KafkaConsumerService.consume("ConsumersGroup", "idk"),
+        KafkaConsumerService.consume("ConsumersGroup", "idk")
+      )
+    )
   }
+
+  def run = exampleWithServers
+
+  def exampleWithStream = {}
 
 }

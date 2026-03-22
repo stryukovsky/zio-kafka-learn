@@ -14,12 +14,12 @@ object KafkaConsumerService {
     ZLayer.scoped(Consumer.make(settings))
   }
 
-  def consume(topic: String): ZIO[Any, Throwable, Unit] = ZIO.scoped {
+  def consume(groupId: String, topic: String): ZIO[Any, Throwable, Unit] = ZIO.scoped {
     for {
       consumer <-
         Consumer.make(
           ConsumerSettings(List("localhost:9092"))
-            .withGroupId("group")
+            .withGroupId(groupId)
         )
       _ <- consumer
         .plainStream(Subscription.topics(topic), Serde.string, Serde.string)
